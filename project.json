@@ -1,0 +1,43 @@
+{
+  "name": "nhso-claim-validator",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/nhso-claim-validator/src",
+  "projectType": "library",
+  "release": {
+    "version": {
+      "manifestRootsToUpdate": ["dist/{projectRoot}"],
+      "currentVersionResolver": "git-tag",
+      "fallbackCurrentVersionResolver": "disk"
+    }
+  },
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/libs/nhso-claim-validator",
+        "main": "libs/nhso-claim-validator/src/index.ts",
+        "tsConfig": "libs/nhso-claim-validator/tsconfig.lib.json",
+        "assets": [
+          "libs/nhso-claim-validator/*.md",
+          {
+            "input": "libs/nhso-claim-validator/rules",
+            "glob": "**/*.yaml",
+            "output": "rules"
+          },
+          {
+            "input": "libs/nhso-claim-validator/rules",
+            "glob": "**/*.yml",
+            "output": "rules"
+          }
+        ]
+      }
+    },
+    "nx-release-publish": {
+      "options": {
+        "packageRoot": "dist/{projectRoot}"
+      }
+    }
+  }
+}

@@ -1,0 +1,552 @@
+# =============================================================================
+# NHSO Drug J2 (บัญชียา จ2) Rules
+# Based on: บัญชียาหลักแห่งชาติ พ.ศ. 2567
+# แนวทางกำกับการใช้ยา บัญชี จ(2)
+# Last Updated: 2024-12-15
+# =============================================================================
+
+id: DRUG-J2-001
+version: 1
+category: drug_j2
+status: verified
+
+name:
+  th: 'เงื่อนไขการเบิกยาบัญชี จ(2)'
+  en: 'Drug List J2 Reimbursement Conditions'
+
+description:
+  th: 'ยาบัญชี จ(2) เป็นรายการยาสำหรับผู้ป่วยที่มีความจำเป็นเฉพาะ เป็นยาที่ต้องอาศัยความรู้ ความชำนาญเฉพาะโรค หรือใช้เทคโนโลยีขั้นสูง และเป็นยาที่มีราคาแพงมาก'
+  en: 'J2 drug list for patients with specific needs, requiring specialized knowledge or high technology, and high-cost medications'
+
+# =============================================================================
+# GENERAL REQUIREMENTS
+# =============================================================================
+
+generalRequirements:
+  - id: GR-001
+    description: 'ต้องสั่งใช้โดยแพทย์ผู้เชี่ยวชาญตามที่บัญชียาหลักแห่งชาติกำหนด'
+    severity: error
+
+  - id: GR-002
+    description: 'ต้องใช้ตรงข้อบ่งชี้ของบัญชียาหลักแห่งชาติ'
+    severity: error
+
+  - id: GR-003
+    description: 'ต้องเป็นไปตามแนวทางกำกับการใช้ยาครบทุกข้อ'
+    severity: error
+
+# =============================================================================
+# DRUG RULES
+# =============================================================================
+
+drugs:
+  # ---------------------------------------------------------------------------
+  # Antifungal Drugs
+  # ---------------------------------------------------------------------------
+
+  - id: J2-AMPHOB-001
+    name:
+      th: 'Liposomal Amphotericin B'
+      en: 'Liposomal Amphotericin B'
+    genericName: 'Amphotericin B (liposomal)'
+    drugCodes:
+      - '100000000000000000000XXX' # ต้องใส่รหัสจริง
+
+    indications:
+      - id: IND-001
+        description: 'รักษาโรคติดเชื้อราชนิดรุนแรง (Invasive fungal infection)'
+        icd10: ['B37.7', 'B44.0', 'B44.1', 'B45.1', 'B46']
+
+    conditions:
+      - id: COND-001
+        type: diagnosis
+        description: 'ต้องมี ICD-10 รหัสโรคติดเชื้อรา'
+        field: DIAGCODE
+        operator: in
+        values: ['B377', 'B440', 'B441', 'B451', 'B46']
+        severity: error
+        message: 'ต้องมีการวินิจฉัยโรคติดเชื้อราชนิดรุนแรง'
+
+      - id: COND-002
+        type: specialist
+        description: 'ต้องสั่งใช้โดยอายุรแพทย์โรคติดเชื้อ หรืออายุรแพทย์โรคเลือด'
+        field: PROVIDER_SPECIALTY
+        operator: in
+        values: ['0302', '0309'] # Infectious disease, Hematology
+        severity: error
+        message: 'ต้องสั่งใช้โดยแพทย์เฉพาะทางที่กำหนด'
+
+      - id: COND-003
+        type: prior_treatment
+        description: 'ต้องไม่ตอบสนองต่อ Amphotericin B deoxycholate หรือมีข้อห้ามใช้'
+        severity: warning
+        message: 'ควรมีบันทึกการไม่ตอบสนองต่อยาสูตรเดิม'
+
+    approvalType: 'ครั้งแรกอนุมัตินาน 14 วัน ครั้งถัดไปอนุมัตินาน 30 วัน'
+
+    references:
+      source: 'แนวทางกำกับการใช้ยา บัญชี จ(2)'
+      formId: 'J2-001'
+
+  - id: J2-VORI-001
+    name:
+      th: 'Voriconazole'
+      en: 'Voriconazole'
+    genericName: 'Voriconazole'
+    drugCodes:
+      - '100000000000000000000XXX'
+
+    indications:
+      - id: IND-001
+        description: 'รักษา invasive fungal infection จากเชื้อ Trichosporon spp'
+        icd10: ['B36.2']
+
+      - id: IND-002
+        description: 'รักษา invasive aspergillosis ที่ไม่ตอบสนองต่อ Amphotericin B'
+        icd10: ['B44.0', 'B44.1']
+
+    conditions:
+      - id: COND-001
+        type: diagnosis
+        description: 'ต้องมีการวินิจฉัย invasive fungal infection'
+        field: DIAGCODE
+        operator: startsWith
+        values: ['B36', 'B44']
+        severity: error
+
+      - id: COND-002
+        type: lab
+        description: 'ต้องมีผลเพาะเชื้อยืนยัน'
+        severity: warning
+        message: 'ควรมีผลเพาะเชื้อยืนยัน'
+
+    approvalType: 'ครั้งแรกอนุมัตินาน 90 วัน ครั้งถัดไปอนุมัตินาน 180 วัน'
+
+  - id: J2-POSA-001
+    name:
+      th: 'Posaconazole'
+      en: 'Posaconazole'
+    genericName: 'Posaconazole'
+
+    indications:
+      - id: IND-001
+        description: 'รักษาผู้ป่วยติดเชื้อรา Mucormycosis ที่ไม่ตอบสนองต่อยาอื่น'
+        icd10: ['B46.0', 'B46.1', 'B46.2', 'B46.3', 'B46.4', 'B46.5']
+
+    conditions:
+      - id: COND-001
+        type: diagnosis
+        description: 'ต้องมี ICD Mucormycosis'
+        field: DIAGCODE
+        operator: startsWith
+        values: ['B46']
+        severity: error
+
+      - id: COND-002
+        type: prior_treatment
+        description: 'ต้องไม่ตอบสนองต่อ Amphotericin B'
+        severity: error
+        message: 'ต้องมีบันทึกการไม่ตอบสนองต่อ Amphotericin B'
+
+  # ---------------------------------------------------------------------------
+  # Antibiotics
+  # ---------------------------------------------------------------------------
+
+  - id: J2-LINE-001
+    name:
+      th: 'Linezolid'
+      en: 'Linezolid'
+    genericName: 'Linezolid'
+
+    indications:
+      - id: IND-001
+        description: 'รักษาการติดเชื้อ Enterococcus ที่ดื้อยา Vancomycin (VRE)'
+        icd10: ['A41.8', 'B95.2']
+
+    conditions:
+      - id: COND-001
+        type: lab
+        description: 'ต้องมีผลเพาะเชื้อยืนยัน VRE'
+        severity: error
+        message: 'ต้องมีผลเพาะเชื้อที่แสดงการดื้อ Vancomycin'
+
+      - id: COND-002
+        type: specialist
+        description: 'ต้องสั่งใช้โดยอายุรแพทย์โรคติดเชื้อ'
+        field: PROVIDER_SPECIALTY
+        operator: in
+        values: ['0302']
+        severity: error
+
+  - id: J2-CEFTAZ-001
+    name:
+      th: 'Ceftazidime/Avibactam'
+      en: 'Ceftazidime/Avibactam'
+    genericName: 'Ceftazidime + Avibactam'
+
+    indications:
+      - id: IND-001
+        description: 'รักษาผู้ป่วยที่ติดเชื้อ Carbapenem-resistant Enterobacteriaceae (CRE)'
+        icd10: ['A41', 'J15', 'N39.0']
+
+    conditions:
+      - id: COND-001
+        type: lab
+        description: 'ต้องมีผลเพาะเชื้อยืนยัน CRE ที่ไวต่อยา Ceftazidime/Avibactam'
+        severity: error
+
+      - id: COND-002
+        type: contraindication
+        description: 'ผู้ป่วยมีข้อห้ามใช้ยา Colistin'
+        severity: error
+        message: 'ต้องมีบันทึกข้อห้ามใช้ Colistin'
+
+    approvalType: 'อนุมัติทุกครั้งที่สั่งยา'
+
+  # ---------------------------------------------------------------------------
+  # Hepatitis C Drugs
+  # ---------------------------------------------------------------------------
+
+  - id: J2-SOFVEL-001
+    name:
+      th: 'Sofosbuvir/Velpatasvir'
+      en: 'Sofosbuvir/Velpatasvir'
+    genericName: 'Sofosbuvir + Velpatasvir'
+
+    indications:
+      - id: IND-001
+        description: 'รักษาตับอักเสบซีเรื้อรัง (Chronic Hepatitis C)'
+        icd10: ['B18.2']
+
+    conditions:
+      - id: COND-001
+        type: diagnosis
+        description: 'ต้องมี ICD B18.2 (Chronic Hepatitis C)'
+        field: DIAGCODE
+        operator: equals
+        values: ['B182']
+        severity: error
+        message: 'ต้องมีการวินิจฉัย Chronic Hepatitis C (B18.2)'
+
+      - id: COND-002
+        type: lab
+        description: 'ต้องมีผล HCV RNA positive'
+        severity: error
+        message: 'ต้องมีผล Lab HCV RNA positive'
+
+      - id: COND-003
+        type: specialist
+        description: 'ต้องสั่งใช้โดยอายุรแพทย์ระบบทางเดินอาหาร หรือผู้เชี่ยวชาญโรคตับ'
+        field: PROVIDER_SPECIALTY
+        operator: in
+        values: ['0600', '0601']
+        severity: error
+        message: 'ต้องสั่งโดยอายุรแพทย์ GI หรือ Hepatology'
+
+      - id: COND-004
+        type: duration
+        description: 'ระยะเวลาการรักษา 12 สัปดาห์'
+        maxDays: 84
+        severity: warning
+
+    additionalDrugs:
+      - name: 'Ribavirin'
+        condition: 'กรณีผู้ป่วยตับแข็ง decompensated'
+
+    approvalType: 'อนุมัติ 1 ครั้งตลอดการรักษา'
+
+  # ---------------------------------------------------------------------------
+  # Cancer Drugs
+  # ---------------------------------------------------------------------------
+
+  - id: J2-RITU-001
+    name:
+      th: 'Rituximab'
+      en: 'Rituximab'
+    genericName: 'Rituximab'
+
+    indications:
+      - id: IND-001
+        description: 'Non-Hodgkin lymphoma ชนิด diffuse large B-cell (DLBCL)'
+        icd10: ['C83.3']
+
+      - id: IND-002
+        description: 'Neuromyelitis optica spectrum disorder (NMOSD)'
+        icd10: ['G36.0']
+
+    conditions:
+      - id: COND-001
+        type: diagnosis
+        description: 'ต้องมี ICD ที่กำหนด'
+        field: DIAGCODE
+        operator: in
+        values: ['C833', 'G360']
+        severity: error
+
+      - id: COND-002
+        type: specialist
+        description: 'ต้องสั่งใช้โดยอายุรแพทย์โรคเลือด หรือประสาทแพทย์'
+        field: PROVIDER_SPECIALTY
+        operator: in
+        values: ['0309', '2100']
+        severity: error
+
+      - id: COND-003
+        type: cycle_limit
+        description: 'ไม่เกิน 8 cycles สำหรับ DLBCL'
+        condition: 'DIAGCODE startsWith C83'
+        maxCycles: 8
+        severity: error
+
+    approvalType: 'อนุมัติทุกครั้งที่สั่งยา (ไม่เกิน 8 cycles)'
+
+  - id: J2-TRAST-001
+    name:
+      th: 'Trastuzumab'
+      en: 'Trastuzumab'
+    genericName: 'Trastuzumab'
+
+    indications:
+      - id: IND-001
+        description: 'มะเร็งเต้านมที่มี HER2 positive'
+        icd10: ['C50']
+
+    conditions:
+      - id: COND-001
+        type: diagnosis
+        description: 'ต้องมี ICD มะเร็งเต้านม'
+        field: DIAGCODE
+        operator: startsWith
+        values: ['C50']
+        severity: error
+
+      - id: COND-002
+        type: lab
+        description: 'ต้องมีผล HER2 positive (IHC 3+ หรือ FISH positive)'
+        severity: error
+        message: 'ต้องมีผล HER2 testing ยืนยัน'
+
+      - id: COND-003
+        type: specialist
+        description: 'ต้องสั่งใช้โดยอายุรแพทย์มะเร็งวิทยา'
+        field: PROVIDER_SPECIALTY
+        operator: in
+        values: ['0310']
+        severity: error
+
+  - id: J2-IMAT-001
+    name:
+      th: 'Imatinib'
+      en: 'Imatinib'
+    genericName: 'Imatinib mesylate'
+
+    indications:
+      - id: IND-001
+        description: 'Chronic myeloid leukemia (CML) Philadelphia chromosome positive'
+        icd10: ['C92.1']
+
+      - id: IND-002
+        description: 'Acute lymphoblastic leukemia (ALL) Philadelphia chromosome positive'
+        icd10: ['C91.0']
+
+    conditions:
+      - id: COND-001
+        type: diagnosis
+        description: 'ต้องมี ICD CML หรือ ALL'
+        field: DIAGCODE
+        operator: in
+        values: ['C921', 'C910']
+        severity: error
+
+      - id: COND-002
+        type: lab
+        description: 'ต้องมีผลยืนยัน Philadelphia chromosome positive'
+        severity: error
+        message: 'ต้องมีผล cytogenetic หรือ molecular testing ยืนยัน Ph+'
+
+    approvalType: 'อนุมัติทุก 1 ปี'
+
+  - id: J2-DASAT-001
+    name:
+      th: 'Dasatinib'
+      en: 'Dasatinib'
+    genericName: 'Dasatinib'
+
+    indications:
+      - id: IND-001
+        description: 'CML ที่ดื้อยาหรือไม่ทนต่อ Imatinib'
+        icd10: ['C92.1']
+
+      - id: IND-002
+        description: 'ALL Ph+ ที่ดื้อยาหรือไม่ทนต่อ Imatinib'
+        icd10: ['C91.0']
+
+    conditions:
+      - id: COND-001
+        type: prior_treatment
+        description: 'ต้องล้มเหลวจาก Imatinib หรือมีข้อห้ามใช้'
+        severity: error
+        message: 'ต้องมีบันทึกการดื้อยาหรือไม่ทนต่อ Imatinib'
+
+  # ---------------------------------------------------------------------------
+  # Neurological Drugs
+  # ---------------------------------------------------------------------------
+
+  - id: J2-DONE-001
+    name:
+      th: 'Donepezil'
+      en: 'Donepezil'
+    genericName: 'Donepezil hydrochloride'
+
+    indications:
+      - id: IND-001
+        description: "โรคสมองเสื่อมชนิด Alzheimer's disease ระดับน้อยถึงปานกลาง"
+        icd10: ['G30', 'F00']
+
+    conditions:
+      - id: COND-001
+        type: diagnosis
+        description: "ต้องมี ICD Alzheimer's disease"
+        field: DIAGCODE
+        operator: startsWith
+        values: ['G30', 'F00']
+        severity: error
+
+      - id: COND-002
+        type: assessment
+        description: 'MMSE score 10-26'
+        severity: error
+        message: 'ต้องมีผลประเมิน MMSE อยู่ในช่วง 10-26'
+
+      - id: COND-003
+        type: specialist
+        description: 'ต้องสั่งใช้โดยจิตแพทย์ หรือประสาทแพทย์ หรืออายุรแพทย์'
+        field: PROVIDER_SPECIALTY
+        operator: in
+        values: ['2200', '2100', '0100']
+        severity: error
+
+    approvalType: 'ครั้งแรกอนุมัตินาน 6 เดือน ครั้งถัดไปอนุมัตินาน 1 ปี'
+
+    followUp:
+      - description: 'ต้องมีการติดตามผลทุก 6 เดือน'
+      - description: 'หยุดยาหาก MMSE ลดลง > 3 จากเดิม หรือ < 10'
+
+  # ---------------------------------------------------------------------------
+  # HIV Drugs
+  # ---------------------------------------------------------------------------
+
+  - id: J2-RALTE-001
+    name:
+      th: 'Raltegravir'
+      en: 'Raltegravir'
+    genericName: 'Raltegravir'
+
+    indications:
+      - id: IND-001
+        description: 'ยาในสูตรยาต้านไวรัสเอชไอวีลำดับที่ 3 ในกรณีผู้ป่วยมีเชื้อเอชไอวีดื้อยา'
+        icd10: ['B20', 'B21', 'B22', 'B23', 'B24', 'Z21']
+
+      - id: IND-002
+        description: 'ป้องกันการถ่ายทอดเชื้อเอชไอวีจากมารดาสู่ทารกในหญิงตั้งครรภ์ที่มีความเสี่ยงสูง'
+        icd10: ['O98.7', 'Z21']
+
+    conditions:
+      - id: COND-001
+        type: diagnosis
+        description: 'ต้องมี ICD HIV'
+        field: DIAGCODE
+        operator: startsWith
+        values: ['B20', 'B21', 'B22', 'B23', 'B24', 'Z21']
+        severity: error
+
+      - id: COND-002
+        type: prior_treatment
+        description: 'กรณีเชื้อดื้อยา ต้องมีหลักฐานการดื้อยาสูตรก่อนหน้า'
+        severity: error
+
+    approvalType: 'อนุมัติทุก 1 ปี'
+
+  # ---------------------------------------------------------------------------
+  # Endocrine Drugs
+  # ---------------------------------------------------------------------------
+
+  - id: J2-OCTRE-001
+    name:
+      th: 'Octreotide LAR'
+      en: 'Octreotide LAR'
+    genericName: 'Octreotide acetate (long-acting release)'
+
+    indications:
+      - id: IND-001
+        description: 'Acromegaly ที่ควบคุมอาการไม่ได้ด้วยการผ่าตัดหรือรังสีรักษา'
+        icd10: ['E22.0']
+
+      - id: IND-002
+        description: 'Thyrotropin secreting pituitary adenoma'
+        icd10: ['D35.2']
+
+    conditions:
+      - id: COND-001
+        type: diagnosis
+        description: 'ต้องมี ICD Acromegaly หรือ Pituitary adenoma'
+        field: DIAGCODE
+        operator: in
+        values: ['E220', 'D352']
+        severity: error
+
+      - id: COND-002
+        type: prior_treatment
+        description: 'ต้องผ่านการผ่าตัดหรือรังสีรักษาแล้ว'
+        severity: warning
+        message: 'ควรมีบันทึกการรักษาด้วยการผ่าตัดหรือรังสีรักษาก่อน'
+
+    approvalType: 'ครั้งแรกอนุมัตินาน 3 เดือน ครั้งถัดไปอนุมัตินานทุก 12 เดือน'
+
+# =============================================================================
+# APPROVAL CATEGORIES
+# =============================================================================
+
+approvalCategories:
+  - category: 1
+    description: 'ใช้ตรงข้อบ่งชี้ของบัญชียาหลักแห่งชาติ และเป็นไปตามแนวทางกำกับการใช้ยาครบทุกข้อ'
+    reimbursable: true
+
+  - category: 2
+    description: 'ใช้ตามข้อบ่งชี้ของบัญชียาหลักแห่งชาติ แต่ไม่เป็นไปตามแนวทางกำกับการใช้ยา'
+    reimbursable: false
+    notes: 'ผู้ป่วยต้องชำระเงินเอง ยกเว้นสิทธิกรมบัญชีกลาง'
+
+  - category: 3
+    description: 'ใช้นอกข้อบ่งชี้ที่กำหนดของบัญชียาหลักแห่งชาติ แต่เป็นไปตามข้อบ่งชี้ที่ขึ้นทะเบียน อย.'
+    reimbursable: false
+
+# =============================================================================
+# SPECIALIST CODES
+# =============================================================================
+
+specialistCodes:
+  - code: '0100'
+    name: 'อายุรแพทย์ทั่วไป'
+  - code: '0302'
+    name: 'อายุรแพทย์โรคติดเชื้อ'
+  - code: '0309'
+    name: 'อายุรแพทย์โรคเลือด'
+  - code: '0310'
+    name: 'อายุรแพทย์มะเร็งวิทยา'
+  - code: '0600'
+    name: 'อายุรแพทย์ระบบทางเดินอาหาร'
+  - code: '0601'
+    name: 'อายุรแพทย์โรคตับ'
+  - code: '2100'
+    name: 'ประสาทแพทย์'
+  - code: '2200'
+    name: 'จิตแพทย์'
+
+references:
+  source: 'บัญชียาหลักแห่งชาติ พ.ศ. 2567'
+  url: 'https://ndi.fda.moph.go.th'
+  effectiveDate: '2024-01-01'
+
+contributor: 'รพ.ขอนแก่น'
+lastUpdated: '2024-12-15'

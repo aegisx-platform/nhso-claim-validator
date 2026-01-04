@@ -1,0 +1,639 @@
+# =============================================================================
+# NHSO 16 Files Structure Validation Rules
+# Based on: ประกาศ สปสช. โครงสร้างชุดข้อมูล e-Claim
+# Last Updated: 2024-12-15
+# =============================================================================
+
+id: STRUCT-16FILES-001
+version: 1
+category: structure
+status: verified
+
+name:
+  th: 'การตรวจสอบโครงสร้าง 16 แฟ้ม'
+  en: '16 Files Structure Validation'
+
+description:
+  th: 'ตรวจสอบความถูกต้องของโครงสร้างข้อมูล 16 แฟ้ม ตามมาตรฐาน สปสช.'
+  en: 'Validate 16 files data structure according to NHSO standards'
+
+# =============================================================================
+# FILE DEFINITIONS
+# =============================================================================
+
+files:
+  - name: INS
+    description: 'แฟ้มข้อมูลสิทธิการรักษา'
+    required: true
+    fields:
+      - name: HOSPCODE
+        type: string
+        length: 5
+        required: true
+        pattern: '^[0-9]{5}$'
+        errorCode: 'C156'
+        errorMessage: 'รหัสสถานพยาบาลที่รักษาไม่มีในฐานข้อมูลหน่วยบริการ'
+
+      - name: PID
+        type: string
+        length: 13
+        required: true
+        pattern: '^[0-9]{13}$'
+        validator: 'cid_checksum'
+        errorCode: 'C104'
+        errorMessage: 'เลขบัตรประชาชนของผู้ป่วย ใช้ไม่ได้หรือไม่มี'
+
+      - name: INSCL
+        type: string
+        length: 3
+        required: true
+        values: ['UCS', 'OFC', 'SSS', 'LGO', 'SSI', 'WVS']
+        errorCode: 'C115'
+        errorMessage: 'ไม่ระบุการใช้สิทธิหรือไม่ต้องการเบิกชดเชยค่าบริการ'
+
+  - name: PAT
+    description: 'แฟ้มข้อมูลผู้ป่วย'
+    required: true
+    fields:
+      - name: HOSPCODE
+        type: string
+        length: 5
+        required: true
+
+      - name: PID
+        type: string
+        length: 13
+        required: true
+
+      - name: HN
+        type: string
+        length: 9
+        required: true
+        errorCode: 'C105'
+        errorMessage: 'HN ไม่มีหรือใช้ไม่ได้'
+
+      - name: TITLE
+        type: string
+        length: 30
+        required: false
+
+      - name: FNAME
+        type: string
+        length: 50
+        required: true
+        errorCode: 'C101'
+        errorMessage: 'ไม่มีชื่อ-สกุลผู้ป่วย'
+
+      - name: LNAME
+        type: string
+        length: 50
+        required: true
+        errorCode: 'C101'
+        errorMessage: 'ไม่มีชื่อ-สกุลผู้ป่วย'
+
+      - name: SEX
+        type: string
+        length: 1
+        required: true
+        values: ['1', '2']
+        errorCode: 'C103'
+        errorMessage: 'ข้อมูลเพศผู้ป่วยใช้ไม่ได้หรือไม่มี'
+
+      - name: BIRTH
+        type: date
+        format: 'YYYYMMDD'
+        required: true
+        errorCode: 'C102'
+        errorMessage: 'ข้อมูลวันเกิดผู้ป่วยใช้ไม่ได้หรือไม่มี'
+
+      - name: NATION
+        type: string
+        length: 3
+        required: false
+
+  - name: OPD
+    description: 'แฟ้มข้อมูลการมารับบริการผู้ป่วยนอก'
+    required: false
+    fields:
+      - name: HOSPCODE
+        type: string
+        length: 5
+        required: true
+
+      - name: PID
+        type: string
+        length: 13
+        required: true
+
+      - name: SEQ
+        type: string
+        length: 18
+        required: true
+
+      - name: DATE_SERV
+        type: date
+        format: 'YYYYMMDD'
+        required: true
+        errorCode: 'C124'
+        errorMessage: 'วันที่รับบริการ หลังวันส่งข้อมูลไปที่ สปสช.'
+
+      - name: TIME_SERV
+        type: time
+        format: 'HHMM'
+        required: false
+
+      - name: CHIESSION
+        type: string
+        length: 1
+        required: false
+        values: ['1', '2', '3', '4', '5', '6']
+
+  - name: IPD
+    description: 'แฟ้มข้อมูลผู้ป่วยใน'
+    required: false
+    fields:
+      - name: HOSPCODE
+        type: string
+        length: 5
+        required: true
+
+      - name: PID
+        type: string
+        length: 13
+        required: true
+
+      - name: AN
+        type: string
+        length: 9
+        required: true
+        errorCode: 'C106'
+        errorMessage: 'AN ไม่มีหรือใช้ไม่ได้'
+
+      - name: DATETIME_ADMIT
+        type: datetime
+        format: 'YYYYMMDDHHMM'
+        required: true
+        errorCode: 'C107'
+        errorMessage: 'วันที่รับไว้หรือวันที่จำหน่ายใช้ไม่ได้หรือไม่มี'
+
+      - name: DATETIME_DISCH
+        type: datetime
+        format: 'YYYYMMDDHHMM'
+        required: true
+        errorCode: 'C108'
+        errorMessage: 'ไม่มีวันที่จำหน่าย'
+
+      - name: DISCHS
+        type: string
+        length: 1
+        required: true
+        values: ['1', '2', '3', '4', '5', '6', '7', '8', '9']
+        errorCode: 'C112'
+        errorMessage: 'สถานภาพเมื่อจำหน่าย ใช้ไม่ได้/ไม่มี'
+
+      - name: DISCHT
+        type: string
+        length: 1
+        required: true
+        values: ['1', '2', '3', '4', '5', '8', '9']
+        errorCode: 'C111'
+        errorMessage: 'ประเภทการจำหน่าย ใช้ไม่ได้/ไม่มี'
+
+      - name: ADM_W
+        type: number
+        required: false
+        min: 500
+        max: 6000
+        condition: 'age < 28 days'
+        errorCode: 'C114'
+        errorMessage: 'น้ำหนักตัวแรกรับ ใช้ไม่ได้หรือไม่มี(กลุ่มเด็กแรกเกิด)'
+
+  - name: ODX
+    description: 'แฟ้มวินิจฉัยโรคผู้ป่วยนอก'
+    required: true
+    fields:
+      - name: HOSPCODE
+        type: string
+        length: 5
+        required: true
+
+      - name: PID
+        type: string
+        length: 13
+        required: true
+
+      - name: SEQ
+        type: string
+        length: 18
+        required: true
+
+      - name: DIAGCODE
+        type: string
+        length: 7
+        required: true
+        pattern: "^[A-Z][0-9]{2}(\\.[0-9]{1,4})?$"
+        lookup: 'ICD10'
+        errorCode: 'C201'
+        errorMessage: 'ไม่มีรหัสการวินิจฉัยโรคหลัก'
+
+      - name: DIAGTYPE
+        type: string
+        length: 1
+        required: true
+        values: ['1', '2', '3', '4', '5']
+
+  - name: IDX
+    description: 'แฟ้มวินิจฉัยโรคผู้ป่วยใน'
+    required: true
+    fields:
+      - name: HOSPCODE
+        type: string
+        length: 5
+        required: true
+
+      - name: AN
+        type: string
+        length: 9
+        required: true
+
+      - name: DIAGCODE
+        type: string
+        length: 7
+        required: true
+        pattern: "^[A-Z][0-9]{2}(\\.[0-9]{1,4})?$"
+        lookup: 'ICD10'
+
+      - name: DIAGTYPE
+        type: string
+        length: 1
+        required: true
+        values: ['1', '2', '3', '4', '5']
+
+  - name: OOP
+    description: 'แฟ้มหัตถการผู้ป่วยนอก'
+    required: false
+    fields:
+      - name: HOSPCODE
+        type: string
+        length: 5
+        required: true
+
+      - name: PID
+        type: string
+        length: 13
+        required: true
+
+      - name: SEQ
+        type: string
+        length: 18
+        required: true
+
+      - name: PROCEDCODE
+        type: string
+        length: 7
+        required: true
+        lookup: 'ICD9CM'
+
+      - name: SERVICEPRICE
+        type: number
+        required: false
+
+  - name: IOP
+    description: 'แฟ้มหัตถการผู้ป่วยใน'
+    required: false
+    fields:
+      - name: HOSPCODE
+        type: string
+        length: 5
+        required: true
+
+      - name: AN
+        type: string
+        length: 9
+        required: true
+
+      - name: PROCEDCODE
+        type: string
+        length: 7
+        required: true
+        lookup: 'ICD9CM'
+
+      - name: SERVICEPRICE
+        type: number
+        required: false
+
+  - name: DRU
+    description: 'แฟ้มข้อมูลยา'
+    required: false
+    fields:
+      - name: HOSPCODE
+        type: string
+        length: 5
+        required: true
+
+      - name: PID
+        type: string
+        length: 13
+        required: true
+
+      - name: SEQ
+        type: string
+        length: 18
+        required: false
+
+      - name: AN
+        type: string
+        length: 9
+        required: false
+
+      - name: DIDSTD
+        type: string
+        length: 24
+        required: true
+        errorCode: 'C187'
+        errorMessage: 'ข้อมูลนำเข้ารหัสยามีไม่ครบถ้วนตามเงื่อนไขที่กำหนด (24 หลัก)'
+
+      - name: AMOUNT
+        type: number
+        required: true
+        errorCode: 'C303'
+        errorMessage: 'บันทึกรายการยา ไม่มีจำนวนที่ใช้หรือขอเบิก'
+
+      - name: DRUGPRICE
+        type: number
+        required: true
+        errorCode: 'C195'
+        errorMessage: 'บันทึกเบิกค่ายาไม่เท่ากับราคาใน Drug catalog'
+
+  - name: CHT
+    description: 'แฟ้มค่าใช้จ่าย'
+    required: true
+    fields:
+      - name: HOSPCODE
+        type: string
+        length: 5
+        required: true
+
+      - name: PID
+        type: string
+        length: 13
+        required: true
+
+      - name: SEQ
+        type: string
+        length: 18
+        required: false
+
+      - name: AN
+        type: string
+        length: 9
+        required: false
+
+      - name: DATE
+        type: date
+        format: 'YYYYMMDD'
+        required: true
+
+      - name: TOTAL
+        type: number
+        required: true
+        errorCode: 'C301'
+        errorMessage: 'ไม่มีค่าใช้จ่ายในการรักษา หรือ ค่ารักษาพยาบาลเป็นลบ'
+
+  - name: CHA
+    description: 'แฟ้มค่าใช้จ่ายรายหมวด'
+    required: false
+    fields:
+      - name: HOSPCODE
+        type: string
+        length: 5
+        required: true
+
+      - name: PID
+        type: string
+        length: 13
+        required: true
+
+      - name: AN
+        type: string
+        length: 9
+        required: false
+
+      - name: DATE
+        type: date
+        format: 'YYYYMMDD'
+        required: true
+
+      - name: CHRGITEM
+        type: string
+        length: 2
+        required: true
+        values:
+          [
+            '01',
+            '02',
+            '03',
+            '04',
+            '05',
+            '06',
+            '07',
+            '08',
+            '09',
+            '10',
+            '11',
+            '12',
+            '13',
+            '14',
+            '15',
+            '16',
+          ]
+
+      - name: AMOUNT
+        type: number
+        required: true
+
+      - name: PAID
+        type: number
+        required: false
+
+  - name: AER
+    description: 'แฟ้มอุบัติเหตุ/ฉุกเฉิน'
+    required: false
+    fields:
+      - name: HOSPCODE
+        type: string
+        length: 5
+        required: true
+
+      - name: PID
+        type: string
+        length: 13
+        required: true
+
+      - name: SEQ
+        type: string
+        length: 18
+        required: true
+
+      - name: ESSION
+        type: string
+        length: 1
+        required: true
+        values: ['1', '2', '3', '4']
+
+      - name: AESSION_CODE
+        type: string
+        length: 7
+        required: true
+        pattern: '^[VWXYvwxy][0-9]{2}'
+        errorCode: 'C231'
+        errorMessage: 'เป็นกรณีอุบัติเหตุแต่ไม่มีรหัส ICD ของสาเหตุ (V,W,X,Y)'
+
+  - name: ADP
+    description: 'แฟ้มค่าบริการเพิ่มเติม'
+    required: false
+    fields:
+      - name: HOSPCODE
+        type: string
+        length: 5
+        required: true
+
+      - name: PID
+        type: string
+        length: 13
+        required: true
+
+      - name: AN
+        type: string
+        length: 9
+        required: false
+
+      - name: SEQ
+        type: string
+        length: 18
+        required: false
+
+      - name: DATEOPD
+        type: date
+        format: 'YYYYMMDD'
+        required: true
+
+      - name: TYPE
+        type: string
+        length: 1
+        required: true
+        values: ['1', '2', '3', '4', '5']
+
+      - name: CODE
+        type: string
+        length: 15
+        required: true
+
+  - name: RF
+    description: 'แฟ้มส่งต่อ'
+    required: false
+    fields:
+      - name: HOSPCODE
+        type: string
+        length: 5
+        required: true
+
+      - name: PID
+        type: string
+        length: 13
+        required: true
+
+      - name: SEQ
+        type: string
+        length: 18
+        required: false
+
+      - name: AN
+        type: string
+        length: 9
+        required: false
+
+      - name: REFERDATE
+        type: date
+        format: 'YYYYMMDD'
+        required: true
+
+      - name: REFER_HOSPCODE
+        type: string
+        length: 5
+        required: true
+        errorCode: 'C159'
+        errorMessage: 'รหัสโรงพยาบาลที่รับส่งต่อ ไม่มีในฐานทะเบียนหน่วยบริการ'
+
+      - name: REFERTYPE
+        type: string
+        length: 1
+        required: true
+        values: ['1', '2']
+
+# =============================================================================
+# VALIDATION RULES
+# =============================================================================
+
+validations:
+  # Cross-file validations
+  cross_file:
+    - id: PAT_OPD_RELATION
+      description: 'ทุก OPD record ต้องมี PAT record'
+      rule: 'OPD.PID must exist in PAT.PID'
+      severity: error
+
+    - id: PAT_IPD_RELATION
+      description: 'ทุก IPD record ต้องมี PAT record'
+      rule: 'IPD.PID must exist in PAT.PID'
+      severity: error
+
+    - id: ODX_OPD_RELATION
+      description: 'ทุก ODX record ต้องมี OPD record'
+      rule: 'ODX.SEQ must exist in OPD.SEQ'
+      severity: error
+
+    - id: IDX_IPD_RELATION
+      description: 'ทุก IDX record ต้องมี IPD record'
+      rule: 'IDX.AN must exist in IPD.AN'
+      severity: error
+
+  # Date validations
+  date:
+    - id: BIRTH_BEFORE_SERVICE
+      description: 'วันเกิดต้องก่อนวันรับบริการ'
+      rule: 'PAT.BIRTH < OPD.DATE_SERV or PAT.BIRTH < IPD.DATETIME_ADMIT'
+      errorCode: 'C120'
+      errorMessage: 'วันที่รับไว้ก่อนวันเกิด'
+      severity: error
+
+    - id: ADMIT_BEFORE_DISCHARGE
+      description: 'วันแอดมิทต้องก่อนวันจำหน่าย'
+      rule: 'IPD.DATETIME_ADMIT <= IPD.DATETIME_DISCH'
+      errorCode: 'C121'
+      errorMessage: 'วัน/เวลาที่รับไว้ในร.พ. หลังวันที่จำหน่าย'
+      severity: error
+
+  # Principal diagnosis
+  diagnosis:
+    - id: REQUIRE_PDX
+      description: 'ต้องมี Principal Diagnosis'
+      rule: "count(DIAGTYPE = '1') == 1"
+      errorCode: 'C201'
+      errorMessage: 'ไม่มีรหัสการวินิจฉัยโรคหลัก'
+      severity: error
+
+    - id: SINGLE_PDX
+      description: 'มี Principal Diagnosis ได้เพียง 1 รหัส'
+      rule: "count(DIAGTYPE = '1') <= 1"
+      errorCode: 'C202'
+      errorMessage: 'มีรหัสการวินิจฉัยโรคหลักมากกว่า 1 รหัส'
+      severity: error
+
+references:
+  source: 'ประกาศ สปสช. โครงสร้างชุดข้อมูล e-Claim 16 แฟ้ม'
+  url: 'https://eclaim.nhso.go.th'
+  effectiveDate: '2024-10-01'
+
+contributor: 'รพ.ขอนแก่น'
+lastUpdated: '2024-12-15'

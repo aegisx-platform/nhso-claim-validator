@@ -1,0 +1,47 @@
+{
+  "name": "@aegisx/claim-validator",
+  "version": "1.0.0",
+  "description": "NHSO 16 Files Claim Validation Rules for Thai Healthcare",
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "build:rules": "node scripts/build-rules.js",
+    "validate:yaml": "node scripts/validate-yaml.js",
+    "validate:schema": "node scripts/validate-schema.js"
+  },
+  "keywords": [
+    "nhso",
+    "thailand",
+    "healthcare",
+    "claim",
+    "validation",
+    "16-files",
+    "สปสช",
+    "e-claim"
+  ],
+  "author": "Khon Kaen Hospital - Digital Health Group",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aegisx-platform/nhso-claim-validator.git"
+  },
+  "files": [
+    "dist/",
+    "rules/",
+    "README.md"
+  ],
+  "dependencies": {
+    "js-yaml": "^4.1.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "ajv": "^8.12.0",
+    "glob": "^10.3.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

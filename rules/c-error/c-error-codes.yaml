@@ -1,0 +1,453 @@
+# =============================================================================
+# NHSO C Error Validation Rules
+# Based on: C ERROR E-CLAIM NHSO รหัส รายละเอียด วิธีปฏิบัติ/แนวทางการแก้ไข
+# Source: https://www.uckkpho.com/wp-content/uploads/2022/01/C-Error-E-Claim-NHSO_06-01-2565.pdf
+# Last Updated: 2024-12-15
+# =============================================================================
+
+id: CERROR-001
+version: 1
+category: c_error
+status: verified
+
+name:
+  th: 'รหัส C Error ระบบ e-Claim'
+  en: 'C Error Codes e-Claim System'
+
+description:
+  th: 'รหัสข้อผิดพลาด C ในระบบ e-Claim ของ สปสช.'
+  en: 'C Error codes in NHSO e-Claim system'
+
+# =============================================================================
+# PATIENT DATA ERRORS (101-150)
+# =============================================================================
+
+errors:
+  # Basic patient data
+  - code: 'C101'
+    description: 'ไม่มีชื่อ-สกุลผู้ป่วย'
+    field: ['FNAME', 'LNAME']
+    validation: 'required'
+    solution: 'ใส่ข้อมูลให้ครบ แล้วส่งใหม่'
+    severity: error
+
+  - code: 'C102'
+    description: 'ข้อมูลวันเกิดผู้ป่วยใช้ไม่ได้หรือไม่มี'
+    field: 'BIRTH'
+    validation: 'required, valid_date'
+    solution: 'ใส่ข้อมูลให้ครบ/แก้ไขข้อมูลให้ถูกต้อง แล้วส่งใหม่'
+    severity: error
+
+  - code: 'C103'
+    description: 'ข้อมูลเพศผู้ป่วยใช้ไม่ได้หรือไม่มี'
+    field: 'SEX'
+    validation: 'required, in_list(1,2)'
+    solution: 'ใส่ข้อมูลให้ครบ/แก้ไขข้อมูลให้ถูกต้อง แล้วส่งใหม่'
+    severity: error
+
+  - code: 'C104'
+    description: 'เลขบัตรประชาชนของผู้ป่วย ใช้ไม่ได้หรือไม่มี'
+    field: 'PID'
+    validation: 'required, cid_checksum'
+    solution: 'ใส่ข้อมูลให้ครบ/แก้ไขข้อมูลให้ถูกต้อง แล้วส่งใหม่'
+    severity: error
+
+  - code: 'C105'
+    description: 'HN ไม่มีหรือใช้ไม่ได้'
+    field: 'HN'
+    validation: 'required'
+    solution: 'ใส่ข้อมูลให้ครบ แล้วส่งใหม่'
+    severity: error
+
+  - code: 'C106'
+    description: 'AN ไม่มีหรือใช้ไม่ได้'
+    field: 'AN'
+    validation: 'required'
+    solution: 'ใส่ข้อมูลให้ครบ แล้วส่งใหม่'
+    severity: error
+    patientType: 'IPD'
+
+  - code: 'C107'
+    description: 'วันที่รับไว้หรือวันที่จำหน่ายใช้ไม่ได้หรือไม่มี'
+    field: ['DATETIME_ADMIT', 'DATETIME_DISCH']
+    validation: 'required, valid_datetime'
+    solution: 'ตรวจสอบวันที่รับไว้หรือจำหน่ายบันทึกให้ครบถ้วน ถูกต้อง แล้วส่งใหม่'
+    severity: error
+    patientType: 'IPD'
+
+  - code: 'C108'
+    description: 'ไม่มีวันที่จำหน่าย'
+    field: 'DATETIME_DISCH'
+    validation: 'required'
+    solution: 'ใส่ข้อมูลให้ครบ แล้วส่งใหม่'
+    severity: error
+    patientType: 'IPD'
+
+  - code: 'C109'
+    description: 'เวลาที่รับไว้ในร.พ.ใช้ไม่ได้หรือไม่มี'
+    field: 'DATETIME_ADMIT'
+    validation: 'valid_time'
+    solution: 'ใส่ข้อมูลให้ครบ/แก้ไขข้อมูลให้ถูกต้อง แล้วส่งใหม่'
+    severity: error
+    patientType: 'IPD'
+
+  - code: 'C110'
+    description: 'เวลาที่จำหน่ายออกจากร.พ.ใช้ไม่ได้หรือไม่มี'
+    field: 'DATETIME_DISCH'
+    validation: 'valid_time'
+    solution: 'ใส่ข้อมูลให้ครบ/แก้ไขข้อมูลให้ถูกต้อง แล้วส่งใหม่'
+    severity: error
+    patientType: 'IPD'
+
+  - code: 'C111'
+    description: 'ประเภทการจำหน่าย ใช้ไม่ได้/ไม่มี'
+    field: 'DISCHT'
+    validation: 'required, in_list(1,2,3,4,5,8,9)'
+    solution: 'ใส่ข้อมูลให้ครบ/แก้ไขข้อมูลให้ถูกต้อง แล้วส่งใหม่'
+    severity: error
+    patientType: 'IPD'
+
+  - code: 'C112'
+    description: 'สถานภาพเมื่อจำหน่าย ใช้ไม่ได้/ไม่มี'
+    field: 'DISCHS'
+    validation: 'required, in_list(1,2,3,4,5,6,7,8,9)'
+    solution: 'ใส่ข้อมูลให้ครบ/แก้ไขข้อมูลให้ถูกต้อง แล้วส่งใหม่'
+    severity: error
+    patientType: 'IPD'
+
+  - code: 'C113'
+    description: 'ประเภทการจำหน่าย และสถานภาพเมื่อจำหน่าย ไม่สอดคล้องกัน'
+    field: ['DISCHT', 'DISCHS']
+    validation: 'discharge_status_match'
+    solution: 'ใส่ข้อมูลให้ครบ/แก้ไขข้อมูลให้ถูกต้อง แล้วส่งใหม่'
+    severity: error
+    patientType: 'IPD'
+
+  - code: 'C114'
+    description: 'น้ำหนักตัวแรกรับ ใช้ไม่ได้หรือไม่มี(กลุ่มเด็กแรกเกิด)'
+    field: 'ADM_W'
+    validation: 'required_if_newborn, range(500,6000)'
+    condition: 'age < 28 days'
+    solution: 'ใส่ข้อมูลให้ครบ/แก้ไขข้อมูลให้ถูกต้อง แล้วส่งใหม่'
+    severity: error
+
+  - code: 'C115'
+    description: 'ไม่ระบุการใช้สิทธิหรือไม่ต้องการเบิกชดเชยค่าบริการ'
+    field: 'INSCL'
+    validation: 'required'
+    solution: 'ตรวจสอบการบันทึกข้อมูล ให้ระบุการใช้สิทธิเพื่อเบิกชดเชยค่าบริการ แล้วส่งเข้ามาใหม่'
+    severity: error
+
+  - code: 'C116'
+    description: 'เลขบัตรประชาชนของผู้ป่วย ผิดรูปแบบ'
+    field: 'PID'
+    validation: 'length(13), cid_checksum'
+    solution: 'เลขบัตรประชาชนต้องเป็นเลขจริงจากบัตรของผป. ถ้าไม่มีให้ว่างไว้ ถ้าผิดรูปแบบ เช่นไม่ครบ 13 หลัก ให้แก้แล้วส่งใหม่'
+    severity: error
+
+  - code: 'C118'
+    description: 'จากเลขบัตรประชาชน บันทึกเพศไม่ตรงกับเพศที่ตรวจสอบได้ใน สนบท.'
+    field: ['PID', 'SEX']
+    validation: 'sex_match_with_dopa'
+    solution: 'ตรวจสอบเลขบัตรประชาชน หรือ เพศ บันทึกให้ถูกต้อง แก้ไขแล้วส่งเข้ามาใหม่อีกครั้ง'
+    severity: error
+
+  - code: 'C119'
+    description: 'จากเลขบัตรประชาชน บันทึกวัน เดือน ปีเกิด ไม่ตรงกับวัน เดือน ปีเกิดที่ตรวจสอบได้ใน สนบท.'
+    field: ['PID', 'BIRTH']
+    validation: 'birth_match_with_dopa'
+    solution: 'ตรวจสอบเลขบัตรประชาชน หรือ วัน เดือน ปีเกิด บันทึกให้ถูกต้อง แก้ไขแล้วส่งเข้ามาใหม่อีกครั้ง'
+    severity: error
+
+  # Date validations
+  - code: 'C120'
+    description: 'วันที่รับไว้ก่อนวันเกิด'
+    field: ['BIRTH', 'DATE_SERV', 'DATETIME_ADMIT']
+    validation: 'service_date_after_birth'
+    solution: 'แก้ไขข้อมูลให้ถูกต้อง แล้วส่งใหม่'
+    severity: error
+
+  - code: 'C121'
+    description: 'วัน/เวลาที่รับไว้ในร.พ. หลังวันที่จำหน่าย'
+    field: ['DATETIME_ADMIT', 'DATETIME_DISCH']
+    validation: 'admit_before_discharge'
+    solution: 'แก้ไขข้อมูลให้ถูกต้อง แล้วส่งใหม่'
+    severity: error
+    patientType: 'IPD'
+
+  - code: 'C124'
+    description: 'วันที่รับบริการ หลังวันส่งข้อมูลไปที่ สปสช.'
+    field: 'DATE_SERV'
+    validation: 'service_date_not_future'
+    solution: 'แก้ไขข้อมูลให้ถูกต้อง แล้วส่งใหม่'
+    severity: error
+
+  # Duplicate checks
+  - code: 'C140'
+    description: 'AN ซ้ำกับรายที่เคยส่งข้อมูลและตรวจผ่านแล้ว'
+    field: 'AN'
+    validation: 'unique_an'
+    solution: 'ตรวจสอบ AN แก้ไขให้ถูกต้องแล้วส่งเข้ามาใหม่ หรือ หากเป็นข้อมูลซ้ำซ้อนจริงไม่ต้องแก้ไขเป็นการแจ้งเพื่อทราบ'
+    severity: warning
+    patientType: 'IPD'
+
+  - code: 'C142'
+    description: 'HN ตรงกับรายที่เคยส่งแล้ว แต่เลขบัตรปชช.13 หลักไม่ตรงกัน'
+    field: ['HN', 'PID']
+    validation: 'hn_pid_match_history'
+    solution: 'ตรวจสอบ HN และเลขบัตรประชาชนของผู้ป่วยให้ถูกต้อง ตรงกัน'
+    severity: error
+
+  - code: 'C150'
+    description: 'ผู้ป่วยเข้ารับการรักษาในช่วงเวลาเดียวกันในหน่วยบริการมากกว่า 1 แห่ง (ช่วงเวลาทับซ้อน)'
+    field: ['DATETIME_ADMIT', 'DATETIME_DISCH']
+    validation: 'no_overlap_admission'
+    solution: 'โปรดดำเนินการตามที่แจ้งใน http://eclaim.nhso.go.th'
+    severity: error
+
+  - code: 'C151'
+    description: 'ช่วงการเข้ารับบริการของผู้ป่วยรายเดียวกัน ในหน่วยบริการเดียวกัน มีวัน/เวลาทับซ้อนกันของผู้ป่วยในกับผู้ป่วยใน หรือผู้ป่วยในกับผู้ป่วยนอก'
+    field: ['DATE_SERV', 'DATETIME_ADMIT']
+    validation: 'no_overlap_service'
+    solution: 'ตรวจสอบการบันทึกช่วงวัน/เวลา การเข้ารับบริการ แก้ไขให้ถูกต้องแล้วส่งเข้ามาใหม่'
+    severity: error
+    notes: |
+      สิทธิ UC:
+      - ระยะเวลาการเป็นผู้ป่วยนอกกับผู้ป่วยใน ต้องห่างกันไม่น้อยกว่า 4 ชม.
+      - หากระยะเวลาระหว่างผู้ป่วยนอก และผู้ป่วยในห่างกันน้อยกว่า 4 ชม. รวมค่าใช้จ่ายบันทึกเบิกมาเป็นกรณีผู้ป่วยในเท่านั้น
+
+      สิทธิข้าราชการ/อปท:
+      - กรณีรับบริการผู้ป่วยนอกและในภายใน 24 ชม. บันทึกเบิกเป็นผู้ป่วยในเท่านั้น
+
+  - code: 'C152'
+    description: 'ส่งข้อมูลเบิกกรณีผู้ป่วยนอกซ้ำซ้อน ในโรคเดียวกัน'
+    field: ['DATE_SERV', 'DIAGCODE']
+    validation: 'no_duplicate_opd_visit'
+    solution: 'ตรวจสอบวันที่/เวลาการรับบริการ กรณีรับบริการในวันเดียวกันมากกว่า 1 ครั้ง รวมค่าใช้จ่ายบันทึกเบิกเป็น visit เดียว'
+    severity: error
+    patientType: 'OPD'
+
+  - code: 'C153'
+    description: 'เด็กแรกเกิด นน.น้อยกว่า 0.5 กก. หรือ มากกว่า 6 กก.'
+    field: 'ADM_W'
+    validation: 'newborn_weight_range'
+    condition: 'age < 28 days'
+    solution: 'ตรวจสอบการบันทึก นน.เด็กแรกเกิด หรือ วัน เดือน ปีเกิด แก้ไขให้ถูกต้องแล้วส่งเข้ามาใหม่'
+    severity: error
+
+  # Unit/Provider validations
+  - code: 'C155'
+    description: 'ไม่ใช่หน่วยบริการในฐานเบิกจ่ายตรงของ สปสช.'
+    field: 'HOSPCODE'
+    validation: 'valid_nhso_provider'
+    solution: 'ตรวจสอบการตั้งค่าการใช้งาน หรือสิทธิประโยชน์แก้ไชให้ถูกต้อง สิทธิสปสช.บันทึกเบิกได้เฉพาะหน่วยบริการที่กำหนดเท่านั้น'
+    severity: error
+
+  - code: 'C156'
+    description: 'รหัสสถานพยาบาลที่รักษาไม่มีในฐานข้อมูลหน่วยบริการ'
+    field: 'HOSPCODE'
+    validation: 'hospcode_exists'
+    solution: 'ตรวจสอบการตั้งค่าการใช้งาน แก้ไขการตั้งค่าหน่วยบริการให้ถูกต้อง แล้วส่งข้อมูลเข้ามาใหม่อีกครั้ง'
+    severity: error
+
+  - code: 'C159'
+    description: 'รหัสโรงพยาบาลที่รับส่งต่อ ไม่มีในฐานทะเบียนหน่วยบริการ'
+    field: 'REFER_HOSPCODE'
+    validation: 'refer_hospcode_exists'
+    solution: 'ตรวจสอบรหัสโรงพยาบาลที่รับ หรือส่งต่อ จะต้องเป็นรหัส 5 หลัก แก้ไขมาให้ถูกต้อง ครบถ้วนแล้วส่งเข้ามาใหม่อีกครั้ง'
+    severity: error
+
+  # =============================================================================
+  # DIAGNOSIS ERRORS (201-250)
+  # =============================================================================
+
+  - code: 'C201'
+    description: 'ไม่มีรหัสการวินิจฉัยโรคหลัก'
+    field: 'DIAGCODE'
+    validation: 'has_principal_diagnosis'
+    solution: 'บันทึกรหัสโรคหลัก แล้วส่งข้อมูลเข้ามาใหม่'
+    severity: error
+
+  - code: 'C202'
+    description: 'มีรหัสการวินิจฉัยโรคหลักมากกว่า 1 รหัส'
+    field: 'DIAGTYPE'
+    validation: 'single_principal_diagnosis'
+    solution: 'ลดรหัสการวินิจฉัยโรคหลักให้เหลือ 1 รหัส แล้วส่งใหม่'
+    severity: error
+
+  - code: 'C203'
+    description: 'รหัสการวินิจฉัยโรคไม่สอดคล้องกับกรณีที่ขอเบิก หรือเป็นรหัสที่ถูกยกเลิก'
+    field: 'DIAGCODE'
+    validation: 'valid_icd10_code'
+    solution: |
+      ตรวจสอบการบันทึกรหัสโรค
+      1. บันทึกให้สอดคล้องกับกรณีที่ขอเบิก หรือ ตามเงื่อนไขที่กำหนด / กรณีรหัสแพทย์แผนไทยบันทึกเป็นโรครอง (Sdx.) เท่านั้น
+      2. หากเป็นรหัสที่ถูกยกเลิก ตรวจสอบรหัสใหม่แก้ไขแล้วส่งเข้ามาอีกครั้ง
+    severity: error
+
+  - code: 'C204'
+    description: 'รหัสการวินิจฉัยโรคหลัก ไม่สอดคล้องกับเพศ'
+    field: ['DIAGCODE', 'SEX']
+    validation: 'diagnosis_sex_match'
+    solution: 'ตรวจสอบการบันทึกเพศ และรหัสการวินิจฉัยโรค แก้ไขข้อมูลให้ถูกต้องตามหลักการให้รหัสโรค แล้วส่งข้อมูลเข้ามาใหม่'
+    severity: error
+
+  - code: 'C205'
+    description: 'รหัสการวินิจฉัยโรคหลัก (Pdx.) ไม่สอดคล้องกับอายุ'
+    field: ['DIAGCODE', 'BIRTH']
+    validation: 'diagnosis_age_match'
+    solution: 'ตรวจสอบการบันทึก ว/ด/ป เกิด และรหัสการวินิจฉัยโรคแก้ไขข้อมูลให้ถูกต้อง แล้วส่งเข้ามาใหม่'
+    severity: error
+
+  - code: 'C206'
+    description: 'รหัสการวินิจฉัยโรคหลักไม่เหมาะกับการเป็นผู้ป่วยใน ได้แก่ Pdx.= Z13.- , Z76.3 , รหัส V,W,X,Y'
+    field: 'DIAGCODE'
+    validation: 'valid_ipd_pdx'
+    solution: 'ตรวจสอบการบันทึกรหัสการวินิจฉัยโรคหลัก แก้ไขข้อมูลให้ถูกต้อง แล้วส่งใหม่'
+    severity: error
+    patientType: 'IPD'
+    invalidCodes: ['Z13', 'Z763', 'V', 'W', 'X', 'Y']
+
+  - code: 'C210'
+    description: 'จัดกลุ่ม DRG ไม่ได้ (DRG กลุ่ม 26509)'
+    field: ['DIAGCODE', 'PROCEDCODE', 'SEX', 'BIRTH', 'ADM_W']
+    validation: 'drg_groupable'
+    solution: 'ตรวจสอบการวินิจฉัยโรคหลัก, อายุ, เพศ, น้ำหนัก, จำนวนวันนอน, ชนิดการจำหน่าย ให้ถูกต้องแล้วส่งเข้ามาใหม่'
+    severity: error
+    patientType: 'IPD'
+
+  - code: 'C231'
+    description: 'เป็นกรณีอุบัติเหตุแต่ไม่มีรหัส ICD ของสาเหตุ (V,W,X,Y) หรือมีแต่ใช้ไม่ได้'
+    field: 'DIAGCODE'
+    validation: 'accident_has_external_cause'
+    solution: 'บันทึกรหัสการวินิจฉัยโรคที่เป็นสาเหตุการบาดเจ็บ (V,W,X,Y) แล้วส่งข้อมูลเข้ามาใหม่'
+    severity: error
+    condition: 'is_accident_case'
+
+  - code: 'C232'
+    description: 'รหัสวินิจฉัยหลักเป็นการบาดเจ็บ แต่ไม่มีรหัส ICD ของสาเหตุ (V,W,X,Y) หรือมีแต่ใช้ไม่ได้'
+    field: 'DIAGCODE'
+    validation: 'injury_has_external_cause'
+    solution: 'บันทึกรหัสการวินิจฉัยโรคที่เป็นสาเหตุการบาดเจ็บ(V,W,X,Y) แล้วส่งข้อมูลเข้ามาใหม่'
+    severity: error
+    condition: 'pdx_is_injury'
+
+  # =============================================================================
+  # COST/CHARGE ERRORS (301-400)
+  # =============================================================================
+
+  - code: 'C301'
+    description: 'ไม่มีค่าใช้จ่ายในการรักษา หรือ ค่ารักษาพยาบาลเป็นลบ'
+    field: 'TOTAL'
+    validation: 'positive_cost'
+    solution: 'ตรวจสอบการบันทึกข้อมูลค่ารักษาพยาบาล บันทึกเบิกค่าใช้จ่ายให้ถูกต้อง ครบถ้วน แล้วส่งเข้ามาใหม่อีกครั้ง'
+    severity: error
+
+  - code: 'C302'
+    description: 'ไม่มีรายละเอียดค่าใช้จ่ายราย Item ในหน้าค่ารักษาพยาบาล'
+    field: 'CHRGITEM'
+    validation: 'has_charge_items'
+    solution: |
+      ตรวจสอบการบันทึกข้อมูลหน้าค่ารักษาพยาบาล ให้บันทึกรายการแบบละเอียด โดยเฉพาะหมวดค่าห้องค่าอาหาร ยาที่ใช้ใน รพ.
+      และค่าบริการทางการพยาบาลรวมทั้งเมนูอื่นๆ บันทึกให้ครบถ้วนแล้วส่งเข้ามาใหม่อีกครั้ง
+    severity: error
+
+  - code: 'C303'
+    description: 'บันทึกรายการยา ไม่มีจำนวนที่ใช้หรือขอเบิก'
+    field: 'AMOUNT'
+    validation: 'drug_has_quantity'
+    solution: 'ตรวจสอบการบันทึกรายการยา ระบุจำนวนที่ใช้หรือขอเบิก ให้ครบถ้วน ส่งเข้ามาใหม่อีกครั้ง'
+    severity: error
+
+  - code: 'C187'
+    description: 'ข้อมูลนำเข้ารหัสยามีไม่ครบถ้วนตามเงื่อนไขที่กำหนด (24 หลัก)'
+    field: 'DIDSTD'
+    validation: 'drug_code_24_digits'
+    solution: 'ตรวจสอบรหัสยา แก้ไขให้ถูกต้อง แล้วส่งเข้ามาอีกครั้ง'
+    severity: error
+
+  - code: 'C195'
+    description: 'บันทึกเบิกค่ายาไม่เท่ากับราคาใน Drug catalog'
+    field: 'DRUGPRICE'
+    validation: 'drug_price_match_catalog'
+    solution: 'ตรวจสอบการบันทึกรหัสยา หรือ ราคาที่ขอเบิก บันทึกให้ถูกต้องตรงกัน แก้ไขแล้วส่งเข้ามาอีกครั้ง'
+    severity: error
+
+# =============================================================================
+# VALIDATION IMPLEMENTATIONS
+# =============================================================================
+
+validators:
+  cid_checksum:
+    description: 'ตรวจสอบ checksum เลขบัตรประชาชน 13 หลัก'
+    algorithm: |
+      function validateCID(cid) {
+        if (cid.length !== 13 || !/^\d+$/.test(cid)) return false;
+        let sum = 0;
+        for (let i = 0; i < 12; i++) {
+          sum += parseInt(cid[i]) * (13 - i);
+        }
+        const checkDigit = (11 - (sum % 11)) % 10;
+        return checkDigit === parseInt(cid[12]);
+      }
+
+  discharge_status_match:
+    description: 'ตรวจสอบความสอดคล้องระหว่างประเภทการจำหน่ายและสถานภาพ'
+    rules:
+      - condition: 'DISCHT = 1 (ออกจาก รพ.)'
+        validStatus: ['1', '2', '3', '4', '5']
+      - condition: 'DISCHT = 2 (เสียชีวิต)'
+        validStatus: ['9']
+      - condition: 'DISCHT = 3 (ส่งต่อ)'
+        validStatus: ['1', '2', '3', '4']
+      - condition: 'DISCHT = 9 (หนีกลับ)'
+        validStatus: ['1', '2', '3', '4']
+
+  diagnosis_sex_match:
+    description: 'ตรวจสอบรหัสโรคที่จำเพาะเพศ'
+    rules:
+      - maleOnly:
+          [
+            'C60',
+            'C61',
+            'C62',
+            'C63',
+            'N40',
+            'N41',
+            'N42',
+            'N43',
+            'N44',
+            'N45',
+            'N46',
+            'N47',
+            'N48',
+            'N49',
+            'N50',
+          ]
+      - femaleOnly:
+          [
+            'C51',
+            'C52',
+            'C53',
+            'C54',
+            'C55',
+            'C56',
+            'C57',
+            'C58',
+            'N70',
+            'N71',
+            'N72',
+            'N73',
+            'N74',
+            'N75',
+            'N76',
+            'O',
+          ]
+
+references:
+  source: 'C ERROR E-CLAIM NHSO'
+  url: 'https://www.uckkpho.com/wp-content/uploads/2022/01/C-Error-E-Claim-NHSO_06-01-2565.pdf'
+  effectiveDate: '2022-01-06'
+
+contributor: 'รพ.ขอนแก่น'
+lastUpdated: '2024-12-15'
